@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KartKing AI Review Assistant</title>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-muted: #f1f5f9;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --text-muted: #475569;
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --primary-soft: #eff6ff;
+        --success-bg: #ecfdf5;
+        --success-border: #a7f3d0;
+        --success-text: #065f46;
+        --warn-bg: #fffbeb;
+        --warn-border: #fde68a;
+        --warn-text: #92400e;
+        --danger-bg: #fef2f2;
+        --danger-border: #fecaca;
+        --danger-text: #991b1b;
+        --radius: 12px;
+        --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 24px 16px 48px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+      }
+
+      .container {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+
+      /* A. Header */
+      .header {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 24px 28px;
+        box-shadow: var(--shadow);
+        margin-bottom: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand-logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: var(--primary);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.15rem;
+        letter-spacing: -0.02em;
+        flex-shrink: 0;
+      }
+
+      .header h1 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text);
+      }
+
+      .header p {
+        margin: 4px 0 0;
+        font-size: 0.95rem;
+        color: var(--text-muted);
+      }
+
+      .sheet-pill {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--primary);
+        background: var(--primary-soft);
+        border: 1px solid #bfdbfe;
+        padding: 6px 12px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      /* Card Base */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 24px;
+        box-shadow: var(--shadow);
+        margin-bottom: 20px;
+      }
+
+      .section-title {
+        margin: 0 0 14px;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      /* B. Review Input */
+      .input-label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 128px;
+        padding: 14px 16px;
+        font-family: inherit;
+        font-size: 0.975rem;
+        color: var(--text);
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        resize: vertical;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+      }
+
+      textarea:disabled {
+        background: var(--surface-muted);
+        cursor: not-allowed;
+      }
+
+      .actions-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      .button-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .btn {
+        appearance: none;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        padding: 10px 18px;
+        font-family: inherit;
+        font-size: 0.925rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--primary-hover);
+      }
+
+      .btn-primary:disabled {
+        background: #93c5fd;
+        cursor: not-allowed;
+      }
+
+      .btn-secondary {
+        background: #ffffff;
+        color: var(--text-muted);
+        border-color: #cbd5e1;
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background: var(--surface-muted);
+        color: var(--text);
+      }
+
+      .btn-secondary:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .btn-sample {
+        background: var(--surface-muted);
+        color: var(--text);
+        border-color: var(--border);
+        font-size: 0.82rem;
+        padding: 7px 12px;
+      }
+
+      .btn-sample:hover:not(:disabled) {
+        background: #e2e8f0;
+      }
+
+      /* C. Loading State */
+      .loading-box {
+        display: none;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 18px;
+        border-radius: 10px;
+        background: var(--primary-soft);
+        border: 1px solid #bfdbfe;
+        color: #1e40af;
+        font-weight: 600;
+        margin-bottom: 20px;
+      }
+
+      .loading-box.visible {
+        display: flex;
+      }
+
+      .spinner {
+        width: 18px;
+        height: 18px;
+        border: 2.5px solid #bfdbfe;
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        flex-shrink: 0;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Alerts: H. Error, G. Save Confirmation, E. Human Review */
+      .alert {
+        display: none;
+        padding: 14px 18px;
+        border-radius: 10px;
+        border: 1px solid;
+        margin-bottom: 18px;
+        font-size: 0.94rem;
+      }
+
+      .alert.visible {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .alert-error {
+        background: var(--danger-bg);
+        border-color: var(--danger-border);
+        color: var(--danger-text);
+      }
+
+      .alert-success {
+        background: var(--success-bg);
+        border-color: var(--success-border);
+        color: var(--success-text);
+      }
+
+      .alert-warning {
+        background: var(--warn-bg);
+        border-color: var(--warn-border);
+        color: var(--warn-text);
+      }
+
+      .alert-title {
+        font-weight: 700;
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      /* D. Analysis Result */
+      .results-wrapper {
+        display: none;
+      }
+
+      .results-wrapper.visible {
+        display: block;
+      }
+
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+
+      .field-card {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px 16px;
+      }
+
+      .field-label {
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+      }
+
+      .field-value {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text);
+        word-break: break-word;
+      }
+
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+
+      .badge-complaint {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .badge-ok {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .badge-neutral {
+        background: #e2e8f0;
+        color: #334155;
+      }
+
+      .badge-warn {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .text-block-card {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px;
+        margin-bottom: 14px;
+      }
+
+      .text-block-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+
+      .text-block-content {
+        margin: 0;
+        font-size: 0.975rem;
+        color: var(--text);
+        white-space: pre-wrap;
+      }
+
+      .copy-btn {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        cursor: pointer;
+      }
+
+      .copy-btn:hover {
+        background: var(--surface-muted);
+        color: var(--text);
+      }
+
+      /* F. Raw JSON */
+      details.json-details {
+        margin-top: 16px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #ffffff;
+        overflow: hidden;
+      }
+
+      details.json-details summary {
+        padding: 12px 16px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text);
+        background: var(--surface-muted);
+        cursor: pointer;
+        user-select: none;
+      }
+
+      pre.json-pre {
+        margin: 0;
+        padding: 16px;
+        background: #0f172a;
+        color: #e2e8f0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.84rem;
+        line-height: 1.5;
+        overflow-x: auto;
+      }
+
+      @media (max-width: 600px) {
+        body {
+          padding: 14px 10px 32px;
+        }
+        .header,
+        .card {
+          padding: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <!-- A. Header -->
+      <header class="header">
+        <div class="brand-row">
+          <div class="brand-logo" aria-hidden="true">KK</div>
+          <div>
+            <h1>KartKing AI Review Assistant</h1>
+            <p>Customer Review Analysis, Complaint Insights &amp; Reply Generation</p>
+          </div>
+        </div>
+        <div class="sheet-pill">Target Sheet: Review_Data</div>
+      </header>
+
+      <!-- B. Review Input -->
+      <section class="card" aria-label="Customer Review Input">
+        <h2 class="section-title">Submit Customer Review</h2>
+        <label class="input-label" for="reviewInput">
+          Enter English or Hinglish customer review
+        </label>
+        <textarea
+          id="reviewInput"
+          placeholder='e.g. "Maine power bank order kiya tha but battery 1 ghante mein drain ho rahi hai."'
+        ></textarea>
+
+        <div class="actions-row">
+          <div class="button-group">
+            <button id="analyseBtn" class="btn btn-primary" type="button" onclick="handleAnalyse()">
+              Analyse &amp; Save
+            </button>
+            <button id="clearBtn" class="btn btn-secondary" type="button" onclick="handleClear()">
+              Clear
+            </button>
+          </div>
+
+          <button
+            id="sampleBtn"
+            class="btn btn-sample"
+            type="button"
+            onclick="fillSampleReview()"
+          >
+            Load Demo Review
+          </button>
+        </div>
+      </section>
+
+      <!-- C. Loading State -->
+      <div id="loadingState" class="loading-box" role="status" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <span>Analysing review...</span>
+      </div>
+
+      <!-- H. Error State -->
+      <div id="errorAlert" class="alert alert-error" role="alert">
+        <div>
+          <span class="alert-title">Unable to Process Review</span>
+          <span id="errorMessage"></span>
+        </div>
+      </div>
+
+      <!-- Analysis Results Section -->
+      <section id="resultsSection" class="results-wrapper" aria-label="Analysis Results">
+        <!-- G. Save Confirmation -->
+        <div id="saveBanner" class="alert alert-success visible" role="status">
+          <div>
+            <span class="alert-title">Saved successfully to Review_Data</span>
+            <span id="saveSubtext"></span>
+          </div>
+        </div>
+
+        <!-- E. Human-review Indication -->
+        <div id="humanReviewBanner" class="alert visible" role="status">
+          <div>
+            <span id="humanReviewTitle" class="alert-title"></span>
+            <span id="humanReviewSubtext"></span>
+          </div>
+        </div>
+
+        <!-- D. Analysis Result -->
+        <div class="card">
+          <h2 class="section-title">Structured Analysis Result</h2>
+
+          <div class="metrics-grid">
+            <div class="field-card">
+              <div class="field-label">Review ID</div>
+              <div id="resReviewId" class="field-value mono">-</div>
+            </div>
+
+            <div class="field-card">
+              <div class="field-label">Product Category</div>
+              <div id="resCategory" class="field-value">-</div>
+            </div>
+
+            <div class="field-card">
+              <div class="field-label">Complaint / No Complaint</div>
+              <div id="resIsComplaint" class="field-value">-</div>
+            </div>
+
+            <div class="field-card">
+              <div class="field-label">Complaint Type</div>
+              <div id="resComplaintType" class="field-value mono">-</div>
+            </div>
+
+            <div class="field-card">
+              <div class="field-label">Sentiment</div>
+              <div id="resSentiment" class="field-value">-</div>
+            </div>
+
+            <div class="field-card">
+              <div class="field-label">Confidence</div>
+              <div id="resConfidence" class="field-value">-</div>
+            </div>
+
+            <div class="field-card">
+              <div class="field-label">Human Review Required</div>
+              <div id="resHumanReview" class="field-value">-</div>
+            </div>
+          </div>
+
+          <div class="text-block-card">
+            <div class="text-block-header">
+              <div class="field-label" style="margin-bottom: 0">Cleaned Review (PII Removed)</div>
+              <span id="resPiiBadge" class="badge badge-neutral"></span>
+            </div>
+            <p id="resCleanReview" class="text-block-content">-</p>
+          </div>
+
+          <div class="text-block-card">
+            <div class="text-block-header">
+              <div class="field-label" style="margin-bottom: 0">Suggested Reply</div>
+              <button id="copyReplyBtn" class="copy-btn" type="button" onclick="copyReply()">
+                Copy Reply
+              </button>
+            </div>
+            <p id="resReply" class="text-block-content">-</p>
+          </div>
+
+          <!-- F. Raw JSON -->
+          <details class="json-details">
+            <summary>Raw JSON Output</summary>
+            <pre id="rawJsonOutput" class="json-pre">{}</pre>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const DEMO_REVIEW =
+        'Maine power bank order kiya tha but battery 1 ghante mein drain ho rahi hai.';
+
+      function fillSampleReview() {
+        document.getElementById('reviewInput').value = DEMO_REVIEW;
+        hideError();
+      }
+
+      function setLoading(isLoading) {
+        const analyseBtn = document.getElementById('analyseBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const sampleBtn = document.getElementById('sampleBtn');
+        const reviewInput = document.getElementById('reviewInput');
+        const loadingState = document.getElementById('loadingState');
+
+        analyseBtn.disabled = isLoading;
+        clearBtn.disabled = isLoading;
+        sampleBtn.disabled = isLoading;
+        reviewInput.disabled = isLoading;
+
+        if (isLoading) {
+          loadingState.classList.add('visible');
+        } else {
+          loadingState.classList.remove('visible');
+        }
+      }
+
+      function showError(message) {
+        const errorAlert = document.getElementById('errorAlert');
+        const errorMessage = document.getElementById('errorMessage');
+        errorMessage.textContent = message || 'An unexpected error occurred.';
+        errorAlert.classList.add('visible');
+      }
+
+      function hideError() {
+        document.getElementById('errorAlert').classList.remove('visible');
+        document.getElementById('errorMessage').textContent = '';
+      }
+
+      function handleClear() {
+        document.getElementById('reviewInput').value = '';
+        document.getElementById('resultsSection').classList.remove('visible');
+        hideError();
+        document.getElementById('reviewInput').focus();
+      }
+
+      function handleAnalyse() {
+        const reviewText = document.getElementById('reviewInput').value.trim();
+        hideError();
+
+        if (!reviewText) {
+          showError('Please enter a customer review before clicking Analyse & Save.');
+          return;
+        }
+
+        document.getElementById('resultsSection').classList.remove('visible');
+        setLoading(true);
+
+        google.script.run
+          .withSuccessHandler(onAnalyseSuccess)
+          .withFailureHandler(onAnalyseFailure)
+          .processReview(reviewText);
+      }
+
+      function onAnalyseSuccess(data) {
+        setLoading(false);
+
+        if (!data || !data.success) {
+          showError('Server returned an unexpected empty response.');
+          return;
+        }
+
+        // G. Save Confirmation
+        document.getElementById('saveSubtext').textContent =
+          'Appended as ' + data.review_id + ' (Row ' + data.saved_row + ' in ' + data.sheet_name + ').';
+
+        // E. Human-review Indication
+        const hrBanner = document.getElementById('humanReviewBanner');
+        const hrTitle = document.getElementById('humanReviewTitle');
+        const hrSubtext = document.getElementById('humanReviewSubtext');
+
+        hrBanner.classList.remove('alert-warning', 'alert-success');
+        if (data.human_review_required) {
+          hrBanner.classList.add('alert-warning');
+          hrTitle.textContent = 'Human Review Required';
+          hrSubtext.textContent =
+            'Flagged for manual agent review (refund/compensation, sensitive content, ambiguity, or confidence below 0.80).';
+        } else {
+          hrBanner.classList.add('alert-success');
+          hrTitle.textContent = 'Low-risk response ready for use';
+          hrSubtext.textContent =
+            'High-confidence classification with no sensitive flags detected.';
+        }
+
+        // D. Analysis Result Fields
+        document.getElementById('resReviewId').textContent = data.review_id;
+        document.getElementById('resCategory').textContent =
+          data.product_category === null ? 'null' : data.product_category;
+
+        const complaintEl = document.getElementById('resIsComplaint');
+        complaintEl.innerHTML = '';
+        const complaintBadge = document.createElement('span');
+        complaintBadge.className = data.is_complaint ? 'badge badge-complaint' : 'badge badge-ok';
+        complaintBadge.textContent = data.is_complaint ? 'Complaint' : 'No Complaint';
+        complaintEl.appendChild(complaintBadge);
+
+        document.getElementById('resComplaintType').textContent = data.complaint_type;
+        document.getElementById('resSentiment').textContent = data.sentiment;
+
+        const pct = Math.round(Number(data.confidence) * 100);
+        document.getElementById('resConfidence').textContent =
+          pct + '% (' + Number(data.confidence).toFixed(2) + ')';
+
+        const hrEl = document.getElementById('resHumanReview');
+        hrEl.innerHTML = '';
+        const hrBadge = document.createElement('span');
+        hrBadge.className = data.human_review_required ? 'badge badge-warn' : 'badge badge-ok';
+        hrBadge.textContent = data.human_review_required ? 'Yes (True)' : 'No (False)';
+        hrEl.appendChild(hrBadge);
+
+        document.getElementById('resCleanReview').textContent = data.clean_review;
+
+        const piiBadge = document.getElementById('resPiiBadge');
+        piiBadge.textContent = data.pii_removed ? 'PII Redacted' : 'No PII Detected';
+        piiBadge.className = data.pii_removed ? 'badge badge-warn' : 'badge badge-neutral';
+
+        document.getElementById('resReply').textContent = data.reply;
+        document.getElementById('copyReplyBtn').textContent = 'Copy Reply';
+
+        // F. Raw JSON
+        document.getElementById('rawJsonOutput').textContent = JSON.stringify(
+          data.raw_json,
+          null,
+          2
+        );
+
+        document.getElementById('resultsSection').classList.add('visible');
+      }
+
+      function onAnalyseFailure(error) {
+        setLoading(false);
+        const msg =
+          error && error.message ? error.message : 'Server error while analysing the review.';
+        showError(msg);
+      }
+
+      function copyReply() {
+        const replyText = document.getElementById('resReply').textContent;
+        const btn = document.getElementById('copyReplyBtn');
+        if (!replyText || replyText === '-') return;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(replyText).then(function () {
+            btn.textContent = 'Copied';
+            setTimeout(function () {
+              btn.textContent = 'Copy Reply';
+            }, 1500);
+          });
+        }
+      }
+    </script>
+  </body>
+</html>

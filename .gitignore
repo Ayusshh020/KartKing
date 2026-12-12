@@ -1,0 +1,14 @@
+# Environment and secret files
+.env
+.env.*
+*.key
+*.pem
+credentials.json
+secrets.json
+
+# macOS system files
+.DS_Store
+**/.DS_Store
+
+# Clasp / local Google Apps Script config (if used locally)
+.clasp.json
